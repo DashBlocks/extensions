@@ -498,8 +498,18 @@
           },
           "---",
           {
+            opcode: "createCloneOfTargetDual",
+            ...TARGET_BLOCK_TYPE,
+            dualBlock: true,
+            text: Scratch.translate("create clone of target [TARGET]"),
+            arguments: {
+              TARGET: TARGET_ARG_TYPE,
+            },
+          },
+          {
             opcode: "createCloneOfTargetAndReturn",
             ...TARGET_BLOCK_TYPE,
+            hideFromPalette: true,
             text: Scratch.translate("create clone of target [TARGET]"),
             arguments: {
               TARGET: TARGET_ARG_TYPE,
@@ -508,6 +518,7 @@
           {
             opcode: "createCloneOfTarget",
             blockType: Scratch.BlockType.COMMAND,
+            hideFromPalette: true,
             text: Scratch.translate("create clone of target [TARGET]"),
             arguments: {
               TARGET: TARGET_ARG_TYPE,
@@ -666,25 +677,29 @@
     getCompileInfo () {
       return {
         ir: {
-          runAsTarget: function (block) {
-            return [{
-              target: this.descendInputOfBlock(block, "TARGET"),
-              do: this.descendSubstack(block, "SUBSTACK"),
-            }];
+          command: {
+            runAsTarget: function (gen, block) {
+              return [{
+                target: gen.descendInputOfBlock(block, "TARGET"),
+                do: gen.descendSubstack(block, "SUBSTACK"),
+              }];
+            },
           },
         },
         js: {
-          runAsTarget: function (_, node, { Frame }) {
-            const oldTarget = this.localVariables.next();
-            const substituteTargetLink = this.localVariables.next();
-            this.source += `const ${oldTarget} = target;\n`;
-            this.source += `const ${substituteTargetLink} = ${this.descendInput(node.target)};\n`;
-            this.source += `if (runtime.ext_${EXT_ID}._isActualTargetLink(${substituteTargetLink})) {\n`;
-            this.source += `  const target = ${substituteTargetLink}.target;\n`;
-            this.source += `  thread.compatibilitySubstituteTarget = ${substituteTargetLink}.target;\n`;
-            this.descendStack(node.do, new Frame(false));
-            this.source += `  thread.compatibilitySubstituteTarget = thread.target === ${oldTarget} ? null : ${oldTarget};\n`;
-            this.source += '}\n';
+          command: {
+            runAsTarget: function (gen, _, node, { Frame }) {
+              const oldTarget = gen.localVariables.next();
+              const substituteTargetLink = gen.localVariables.next();
+              gen.source += `const ${oldTarget} = target;\n`;
+              gen.source += `const ${substituteTargetLink} = ${gen.descendInput(node.target)};\n`;
+              gen.source += `if (runtime.ext_${EXT_ID}._isActualTargetLink(${substituteTargetLink})) {\n`;
+              gen.source += `  const target = ${substituteTargetLink}.target;\n`;
+              gen.source += `  thread.compatibilitySubstituteTarget = ${substituteTargetLink}.target;\n`;
+              gen.descendStack(node.do, new Frame(false));
+              gen.source += `  thread.compatibilitySubstituteTarget = thread.target === ${oldTarget} ? null : ${oldTarget};\n`;
+              gen.source += '}\n';
+            },
           },
         }
       };
@@ -792,8 +807,8 @@
       });
       return sprites;
     }
-    
-    createCloneOfTargetAndReturn(args) {
+
+    createCloneOfTargetDual(args) {
       if (!this._isActualTargetLink(args.TARGET)) return "";
       const target = args.TARGET.target;
 
@@ -804,9 +819,13 @@
       cloneTarget.goBehindOther(target);
       return this._getTargetLink(cloneTarget);
     }
+    
+    createCloneOfTargetAndReturn(args) {
+      return this.createCloneOfTargetDual(args);
+    }
 
     createCloneOfTarget(args) {
-      this.createCloneOfTargetAndReturn(args);
+      this.createCloneOfTargetDual(args);
     }
 
     deleteClone(args) {
