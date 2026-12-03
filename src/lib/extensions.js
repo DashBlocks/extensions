@@ -11,6 +11,7 @@ const extensions = [
         description:
             "Blocks that initialize and interact with the Playgama Bridge SDK. Official.",
         code: "https://github.com/playgama/bridge-scratch/releases/latest/download/PlaygamaBridge.js",
+        // TODO:
         // banner: "Playgama/PlaygamaBridge.svg",
         creator: [
             { name: "Playgama", link: "_github_" },
@@ -55,6 +56,7 @@ const extensions = [
         description:
             "Blocks that interact with the Discord Webhook API. Unofficial.",
         code: "damir2809/DiscordWebhookAPI.js",
+        // TODO:
         // banner: "damir2809/DiscordWebhookAPI.svg",
         creator: { name: "DBDev-IT", link: "_github_" },
         notes: "Beta-version.",
@@ -95,14 +97,15 @@ const extensions = [
         banner: "Den4ik-12/Targets.svg",
         creator: { name: "Den4ik-12", link: "https://github.com/DDen4ik-12" },
     },
-    {
+    // Hidden because Dash main toolbox already has the blocks in the extension
+    /* {
         name: "Modals",
         id: "htmlalert",
         description: "Control classic modal windows in browsers!",
         code: "scratch_craft_2/Modals.js",
         banner: "scratch_craft_2/Modals.png",
         creator: { name: "scratch_craft_2", link: "_scratch_" },
-    },
+    }, */
     {
         name: "MediaRecorder",
         id: "MediaRecord",
@@ -115,7 +118,8 @@ const extensions = [
         id: "arduinoUltimate",
         description: "Allows you to control Arduino directly from the browser. Supports digital/analog I/O, PWM, Servo, I2C, basic sensors and devices.",
         code: "scratch_craft_2/ArduinoULTIMATE.js",
-        // banner: "scratch_craft_2/ArduinoULTIMATE.png",
+        // TODO:
+        // banner: "scratch_craft_2/ArduinoULTIMATE.svg",
         creator: { name: "scratch_craft_2", link: "_scratch_" },
         notes: "REQUIRED: The board must be flashed with StandardFirmata and the browser must support Web Serial (Chrome/Edge).",
     },
@@ -124,7 +128,8 @@ const extensions = [
         id: "notification",
         description: "Send notifications with icons.",
         code: "shilenin/Notification.js",
-        banner: "shilenin/Notification.svg",
+        // Needs to be updated
+        // banner: "shilenin/Notification.svg",
         creator: { name: "shilenin", link: "_scratch_" },
     },
     {
@@ -152,6 +157,7 @@ const extensions = [
         id: "DashAPI",
         description: "Blocks that interact with the Dash API. Official.",
         code: "shaman2016/DashAPI.js",
+        // TODO:
         // banner: "shaman2016/DashAPI.svg",
         creator: [
             { name: "polzovatel_8787", link: "_dash_" },
@@ -164,7 +170,8 @@ const extensions = [
         id: "qbacksAutosSave",
         description: "Several features for games",
         code: "QBacks/AutoSave.js",
-        banner: "QBacks/AutoSave.svg",
+        // Needs to be updated
+        // banner: "QBacks/AutoSave.svg",
         creator: { name: "QBacks", link: "_scratch_" },
     },
 ];
