@@ -42,7 +42,9 @@
       "info.users.achievements": "достижения пользователя [USER]",
       "info.users.achievements.count": "количество достижений пользователя [USER]",
       "info.users.followers": "подписчики пользователя [USER] используя смещение: [OFFSET] лимит: [LIMIT]",
+      "info.users.followersCount": "подписчики пользователя [USER]",
       "info.users.following": "подписки у [USER] используя смещение: [OFFSET] лимит: [LIMIT]",
+      "info.users.followingCount": "подписки у [USER]",
       "info.users.recommendedproject.id": "ID рекомендуемого проекта пользователя [USER]",
       "titles.info.projects": "2. Проекты",
       "info.projects.author.username": "имя пользователя автора проекта [PROJECT]",
@@ -354,6 +356,20 @@
             },
           },
           {
+            opcode: "getFollowersCountUser",
+            blockType: Scratch.BlockType.REPORTER,
+            text: Scratch.translate({
+              id: "info.users.followersCount",
+              default: "followers of user [USER]"
+            }),
+            arguments: {
+              USER: {
+                defaultValue: "polzovatel_8787",
+                type: Scratch.ArgumentType.STRING,
+              }
+            },
+          },
+          {
             opcode: "getFollowingUser",
             blockType: Scratch.BlockType.ARRAY,
             text: Scratch.translate({
@@ -373,6 +389,20 @@
                 defaultValue: 20,
                 type: Scratch.ArgumentType.NUMBER,
               },
+            },
+          },
+          {
+            opcode: "getFollowingCountUser",
+            blockType: Scratch.BlockType.REPORTER,
+            text: Scratch.translate({
+              id: "info.users.followingCount",
+              default: "following of user [USER]"
+            }),
+            arguments: {
+              USER: {
+                defaultValue: "polzovatel_8787",
+                type: Scratch.ArgumentType.STRING,
+              }
             },
           },
           {
@@ -778,6 +808,14 @@
       }
       return new NormalArray();
     }
+    async getFollowersCountUser(args) {
+      const user = Cast.toString(args.USER);
+      const result = await this._getUserInfo(user);
+      if (Object.entries(result).length > 0) {
+        return result.profile.stats.followers;
+      }
+      return "";
+    }
     async getFollowingUser(args) {
       const user = Cast.toString(args.USER);
       const offset = Cast.toNumber(args.OFFSET);
@@ -791,6 +829,14 @@
         return new NormalArray(result);
       }
       return new NormalArray();
+    }
+    async getFollowingCountUser(args) {
+      const user = Cast.toString(args.USER);
+      const result = await this._getUserInfo(user);
+      if (Object.entries(result).length > 0) {
+        return result.profile.stats.following;
+      }
+      return "";
     }
     async getUserRecommendedProjectId(args) {
       const user = Cast.toString(args.USER);
