@@ -46,6 +46,7 @@
       "info.users.following": "подписки у [USER] используя смещение: [OFFSET] лимит: [LIMIT]",
       "info.users.followingCount": "подписки у [USER]",
       "info.users.recommendedproject.id": "ID рекомендуемого проекта пользователя [USER]",
+      "info.users.studios": "студии у [USER] используя смещение: [OFFSET] лимит: [LIMIT]",
       "titles.info.projects": "2. Проекты",
       "info.projects.author.username": "имя пользователя автора проекта [PROJECT]",
       "info.projects.name": "название проекта [PROJECT]",
@@ -54,7 +55,8 @@
       "info.projects.trumbnail": "URL обложки проекта [PROJECT]",
       "info.projects.forks": "форки проекта [PROJECT] используя смещение: [OFFSET] лимит: [LIMIT]",
       "info.projects.stats.forks": "количество форков проекта [PROJECT]",
-      "info.projects.stats.views": "количество просмотров проекта [PROJECT]"
+      "info.projects.stats.views": "количество просмотров проекта [PROJECT]",
+      "titles.info.studios": "3. Студии",
     },
   });
 
@@ -420,6 +422,28 @@
             },
           },
           {
+            opcode: "getStudiosUser",
+            blockType: Scratch.BlockType.ARRAY,
+            text: Scratch.translate({
+              id: "info.users.studios",
+              default: "studios of user [USER] with offset [OFFSET] and limit [LIMIT]"
+            }),
+            arguments: {
+              USER: {
+                defaultValue: "polzovatel_8787",
+                type: Scratch.ArgumentType.STRING,
+              },
+              OFFSET: {
+                defaultValue: 0,
+                type: Scratch.ArgumentType.NUMBER,
+              },
+              LIMIT: {
+                defaultValue: 20,
+                type: Scratch.ArgumentType.NUMBER,
+              },
+            },
+          },
+          {
             blockType: Scratch.BlockType.LABEL,
             text: Scratch.translate({
               id: "titles.info.projects",
@@ -546,6 +570,13 @@
               },
             },
           },
+          {
+            blockType: Scratch.BlockType.LABEL,
+            text: Scratch.translate({
+              id: "titles.info.studios",
+              default: "3. Studios"
+            }),
+          },
         ],
       };
     }
@@ -586,6 +617,13 @@
       }
       return {};
     }
+    async _getStudioInfo(id) {
+      const data = await this._makeRequest(`studios/${id}`);
+      if (data.ok) {
+        return data.project;
+      }
+      return {};
+    }
     async _getUserProjects(user, offset, limit) {
       const data = await this._makeRequest(
         `users/${user}/projects?offset=${offset}&limit=${limit}`
@@ -610,6 +648,15 @@
       );
       if (data.ok) {
         return data.following;
+      }
+      return [];
+    }
+    async _getUserStudios(user, offset, limit) {
+      const data = await this._makeRequest(
+        `users/${user}/studios?offset=${offset}&limit=${limit}`,
+      );
+      if (data.ok) {
+        return data.studios;
       }
       return [];
     }
@@ -845,6 +892,20 @@
         return result.profile.recommendedProject.id;
       }
       return "";
+    }
+    async getStudiosUser(args) {
+      const user = Cast.toString(args.USER);
+      const offset = Cast.toNumber(args.OFFSET);
+      const limit = Cast.toNumber(args.LIMIT);
+      const result = await this._getUserStudios(
+        user,
+        offset,
+        limit,
+      );
+      if (result.length > 0) {
+        return new NormalArray(result);
+      }
+      return new NormalArray();
     }
     async getProjectAuthor(args) {
       const project = Cast.toNumber(args.PROJECT);
