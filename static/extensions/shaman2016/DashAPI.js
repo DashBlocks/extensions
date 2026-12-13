@@ -47,6 +47,7 @@
       "info.users.followingCount": "подписки у [USER]",
       "info.users.recommendedproject.id": "ID рекомендуемого проекта пользователя [USER]",
       "info.users.studios": "студии у [USER] используя смещение: [OFFSET] лимит: [LIMIT]",
+      "info.users.studiosCount": "студии у [USER]",
       "titles.info.projects": "2. Проекты",
       "info.projects.author.username": "имя пользователя автора проекта [PROJECT]",
       "info.projects.name": "название проекта [PROJECT]",
@@ -440,6 +441,20 @@
               LIMIT: {
                 defaultValue: 20,
                 type: Scratch.ArgumentType.NUMBER,
+              },
+            },
+          },
+          {
+            opcode: "getStudiosCountUser",
+            blockType: Scratch.BlockType.ARRAY,
+            text: Scratch.translate({
+              id: "info.users.studiosCount",
+              default: "studios of user [USER]"
+            }),
+            arguments: {
+              USER: {
+                defaultValue: "polzovatel_8787",
+                type: Scratch.ArgumentType.STRING,
               },
             },
           },
