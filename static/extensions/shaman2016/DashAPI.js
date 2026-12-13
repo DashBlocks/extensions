@@ -27,6 +27,7 @@
       "session.id": "ID пользователя",
       "session.role": "роль",
       "session.avatar": "URL аватарки",
+      "session.avatarFrame": "рамка аватарки",
       "session.messages": "сообщения",
       "titles.info": "Получение информации",
       "titles.info.users": "1. Пользователи",
@@ -139,6 +140,14 @@
             text: Scratch.translate({
               id: "session.avatar",
               default: "user avatar URL",
+            }),
+          },
+          {
+            opcode: "getMyAvatarFrame",
+            blockType: Scratch.BlockType.REPORTER,
+            text: Scratch.translate({
+              id: "session.avatarFrame",
+              default: "user avatar frame",
             }),
           },
           {
@@ -446,7 +455,7 @@
           },
           {
             opcode: "getStudiosCountUser",
-            blockType: Scratch.BlockType.ARRAY,
+            blockType: Scratch.BlockType.REPORTER,
             text: Scratch.translate({
               id: "info.users.studiosCount",
               default: "studios of user [USER]"
@@ -750,6 +759,16 @@
       }
       return this.API_ORIGIN + "users/avatars/1";
     }
+    async getMyAvatarFrame() {
+      if (this.isLoggedIn) {
+        const result = await this._getMyInfo();
+        if (Object.entries(result).length > 0) {
+          return result.profile.avatarFrame;
+        }
+        return "";
+      }
+      return "";
+    }
     // this is unsafe
     async getMyMessages() {
       return new NormalArray();
@@ -921,6 +940,14 @@
         return new NormalArray(result);
       }
       return new NormalArray();
+    }
+    async getStudiosCountUser(args) {
+      const user = Cast.toString(args.USER);
+      const result = await this._getUserInfo(user);
+      if (Object.entries(result).length > 0) {
+        return result.profile.stats.studios;
+      }
+      return "";
     }
     async getProjectAuthor(args) {
       const project = Cast.toNumber(args.PROJECT);
