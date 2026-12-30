@@ -133,8 +133,11 @@
       return `Map(${this.size})`;
     }
   }
+  runtime[`cdt_${CDT_MAP_ID}`] = CDTMap;
 
   class Maps {
+    static exports = { MAP_BLOCK_TYPE, MAP_ARG_TYPE };
+
     constructor() {
       runtime.registerSerializer(
         CDT_MAP_ID,
@@ -154,6 +157,7 @@
         }
       );
     }
+
     getInfo() {
       return {
         id: EXT_ID,
@@ -327,6 +331,8 @@
         },
       };
     }
+
+    // Utilities
     _toMap(value) {
       if (value instanceof CDTMap) return value;
       if (Cast.isNormalArray(value)) {
@@ -354,9 +360,12 @@
         return new CDTMap();
       }
     }
+
+    // Block Functions
     empty() {
       return new CDTMap();
     }
+
     split(args) {
       const text = Cast.toString(args.TEXT);
       const keyDelimiter = Cast.toString(args.KEYDELIM);
@@ -373,12 +382,15 @@
       }, new CDTMap());
       return error ? new CDTMap() : result;
     }
+
     asMap(args) {
       return this._toMap(args.VALUE);
     }
+
     isMap(args) {
       return args.VALUE instanceof CDTMap;
     }
+
     mapAsObject(args) {
       const obj = new NormalObject();
       for (const [key, value] of this._toMap(args.MAP).entries()) {
@@ -386,19 +398,24 @@
       }
       return obj;
     }
+
     size(args) {
       return this._toMap(args.MAP).size;
     }
+
     itemOf(args) {
       const map = this._toMap(args.MAP);
       return map.has(args.KEY) ? map.get(args.KEY) : "";
     }
+
     containsKey(args) {
       return this._toMap(args.MAP).has(args.KEY);
     }
+
     containsItem(args) {
       return this._toMap(args.MAP).values().toArray().includes(args.ITEM);
     }
+
     entries(args) {
       const map = this._toMap(args.MAP);
       switch (args.ENUMERATION_TYPE) {
@@ -412,12 +429,16 @@
           return new NormalArray();
       }
     }
+
     set(args) {
       return this._toMap(args.MAP).set(args.KEY, args.ITEM);
     }
+
     delete(args) {
       return this._toMap(args.MAP).delete(args.KEY);
     }
   }
-  Scratch.extensions.register(new Maps());
+  const extension = new Maps();
+  runtime[`ext_${EXT_ID}`] = extension;
+  Scratch.extensions.register(extension);
 })(Scratch);
