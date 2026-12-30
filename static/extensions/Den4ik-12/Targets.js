@@ -158,6 +158,8 @@
   runtime[`cdt_${CDT_TARGET_LINK_ID}`] = TargetLink;
 
   class Targets {
+    static exports = { TARGET_BLOCK_TYPE, TARGET_ARG_TYPE };
+
     constructor() {
       this.targetProps = Object.assign(Object.create(null), {
         "name": {
@@ -432,6 +434,13 @@
             target.setDraggable(value);
           },
         },
+        "dragged": {
+          isBoolean: true,
+          get name() {
+            return Scratch.translate("dragged");
+          },
+          getValue: (target) => target === vm._dragTarget,
+        },
         "clone": {
           isBoolean: true,
           get name() {
@@ -445,11 +454,16 @@
         CDT_TARGET_LINK_ID,
         (obj) => {
           if (!obj.target.isOriginal) return null;
-          return obj.target.id;
+          return obj.target.isStage ? [true] : [false, obj.target.getName()];
         },
         (serialized) => {
-          if (serialized === null) return this._getTargetLink(null);
-          const target = runtime.getTargetById(serialized);
+          if (serialized === null || !Array.isArray(serialized)) return this._getTargetLink(null);
+          let target;
+          if (serialized[0]) {
+            target = runtime.getTargetForStage();
+          } else {
+            target = runtime.getSpriteTargetByName(serialized[1]);
+          }
           if (!target) return this._getTargetLink(null);
           return this._getTargetLink(target);
         }
@@ -604,6 +618,7 @@
               TARGET: TARGET_ARG_TYPE,
               VALUE: {
                 type: Scratch.ArgumentType.STRING,
+                defaultValue: 0,
               }
             },
           },
@@ -674,32 +689,40 @@
       };
     }
 
-    getCompileInfo () {
+    getCompileInfo ({ IntermediateStackBlock, Frame }) {
+      const opcodes = {
+        RUN_AS_TARGET: `${EXT_ID}.runAsTarget`,
+      };
+
       return {
         ir: {
-          command: {
-            runAsTarget: function (gen, block) {
-              return [{
-                target: gen.descendInputOfBlock(block, "TARGET"),
-                do: gen.descendSubstack(block, "SUBSTACK"),
-              }];
-            },
+          command: (gen, block) => {
+            switch (block.opcode) {
+              case `${EXT_ID}_runAsTarget`:
+                return new IntermediateStackBlock(opcodes.RUN_AS_TARGET, {
+                  target: gen.descendInputOfBlock(block, "TARGET"),
+                  do: gen.descendSubstack(block, "SUBSTACK"),
+                });
+            }
           },
         },
         js: {
-          command: {
-            runAsTarget: function (gen, _, node, { Frame }) {
-              const oldTarget = gen.localVariables.next();
-              const substituteTargetLink = gen.localVariables.next();
-              gen.source += `const ${oldTarget} = target;\n`;
-              gen.source += `const ${substituteTargetLink} = ${gen.descendInput(node.target)};\n`;
-              gen.source += `if (runtime.ext_${EXT_ID}._isActualTargetLink(${substituteTargetLink})) {\n`;
-              gen.source += `  const target = ${substituteTargetLink}.target;\n`;
-              gen.source += `  thread.compatibilitySubstituteTarget = ${substituteTargetLink}.target;\n`;
-              gen.descendStack(node.do, new Frame(false));
-              gen.source += `  thread.compatibilitySubstituteTarget = thread.target === ${oldTarget} ? null : ${oldTarget};\n`;
-              gen.source += '}\n';
-            },
+          command: (gen, block, node) => {
+            switch (block.opcode) {
+              case opcodes.RUN_AS_TARGET: {
+                const oldTarget = gen.localVariables.next();
+                const substituteTargetLink = gen.localVariables.next();
+                gen.source += `const ${oldTarget} = target;\n`;
+                gen.source += `const ${substituteTargetLink} = ${gen.descendInput(node.target)};\n`;
+                gen.source += `if (runtime.ext_${EXT_ID}._isActualTargetLink(${substituteTargetLink})) {\n`;
+                gen.source += `  const target = ${substituteTargetLink}.target;\n`;
+                gen.source += `  thread.compatibilitySubstituteTarget = ${substituteTargetLink}.target;\n`;
+                gen.descendStack(node.do, new Frame(false));
+                gen.source += `  thread.compatibilitySubstituteTarget = thread.target === ${oldTarget} ? null : ${oldTarget};\n`;
+                gen.source += "}\n";
+                return true;
+              }
+            }
           },
         }
       };
@@ -745,7 +768,7 @@
       return items;
     }
 
-    // Utilites
+    // Utilities
     _getTarget(name, util) {
       name = Cast.toString(name);
       if (name === "_stage_") {
