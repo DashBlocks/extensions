@@ -80,6 +80,15 @@ const extensions = [
         creator: { name: "Den4ik-12", link: "https://github.com/DDen4ik-12" },
     },
     {
+        name: "Scoped Variables",
+        id: "Den4ik12ScopedVariables",
+        description: "Create disposable scoped variables.",
+        code: "Den4ik-12/ScopedVariables.js",
+        // TODO:
+        // banner: "Den4ik-12/ScopedVariables.svg",
+        creator: { name: "Den4ik-12", link: "https://github.com/DDen4ik-12" },
+    },
+    {
         name: "Maps",
         id: "Den4ik12Maps",
         description:
@@ -116,7 +125,8 @@ const extensions = [
     {
         name: "Arduino ULTIMATE",
         id: "arduinoUltimate",
-        description: "Allows you to control Arduino directly from the browser. Supports digital/analog I/O, PWM, Servo, I2C, basic sensors and devices.",
+        description:
+            "Allows you to control Arduino directly from the browser. Supports digital/analog I/O, PWM, Servo, I2C, basic sensors and devices.",
         code: "scratch_craft_2/ArduinoULTIMATE.js",
         // TODO:
         // banner: "scratch_craft_2/ArduinoULTIMATE.svg",
